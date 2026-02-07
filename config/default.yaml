@@ -1,0 +1,84 @@
+# Default DPO Training Configuration
+# ===================================
+# Adjust these parameters to match your hardware and dataset.
+
+# Model
+model:
+  pretrain: "OpenRLHF/Llama-3-8b-sft-mixture"
+  ref_pretrain: null  # If null, uses same as pretrain
+  param_dtype: "bf16"
+  attn_implementation: "flash_attention_2"
+  use_liger_kernel: false
+
+# LoRA (set lora_rank > 0 to enable)
+lora:
+  rank: 0
+  alpha: 16
+  dropout: 0.0
+  target_modules: "all-linear"
+  load_in_4bit: false
+
+# Dataset
+dataset:
+  path: "OpenRLHF/preference_dataset_mixture2_and_safe_pku"
+  eval_path: null
+  split: "train"
+  eval_split: "test"
+  max_samples: 1000000
+  max_len: 8192
+  chosen_key: "chosen"
+  rejected_key: "rejected"
+  prompt_key: null
+  apply_chat_template: true
+  input_template: null
+
+# Training
+training:
+  max_epochs: 1
+  train_batch_size: 256
+  micro_train_batch_size: 1
+  learning_rate: 5.0e-7
+  lr_scheduler: "cosine_with_min_lr"
+  lr_warmup_ratio: 0.03
+  min_lr_ratio: 0.1
+  weight_decay: 0.0
+  max_norm: 1.0
+  adam_betas: [0.9, 0.95]
+  seed: 42
+  gradient_checkpointing: true
+
+# DPO-specific
+dpo:
+  beta: 0.1
+  label_smoothing: 0.0
+  ipo: false
+  nll_loss_coef: 0.0
+  aux_loss_coef: 0.0
+
+# DeepSpeed
+deepspeed:
+  zero_stage: 3
+  ref_offload: false
+  adam_offload: false
+  overlap_comm: false
+  packing_samples: true
+
+# Checkpointing
+checkpointing:
+  save_path: "./checkpoints/dpo"
+  save_steps: -1
+  save_hf_ckpt: false
+  disable_ds_ckpt: false
+  max_ckpt_num: 3
+  load_checkpoint: false
+  ckpt_path: "./checkpoints/dpo/ds_ckpt"
+
+# Logging
+logging:
+  logging_steps: 1
+  eval_steps: -1
+  use_wandb: null
+  wandb_project: "openrlhf_train_dpo"
+  wandb_org: null
+  wandb_group: null
+  use_tensorboard: null
