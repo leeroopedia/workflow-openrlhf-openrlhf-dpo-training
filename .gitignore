@@ -29,7 +29,7 @@ runs/
 # Data
 *.jsonl
 *.parquet
-data/
+/data/
 
 # OS
 .DS_Store
